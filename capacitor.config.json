@@ -1,0 +1,13 @@
+{
+  "appId": "cc.melody.muonify",
+  "appName": "Muonify",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  }
+}

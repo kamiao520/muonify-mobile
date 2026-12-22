@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: media: blob:; img-src 'self' data: media: blob: https:; media-src 'self' media: blob: file: https:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss: http: https: data: media:;" />
+<title>Muonify</title>
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/glass.css" />
+<link rel="stylesheet" href="css/app.css" />
+<link rel="stylesheet" href="css/island.css" />
+<link rel="stylesheet" href="css/lyrics.css" />
+<link rel="stylesheet" href="css/rhythm.css" />
+<link rel="stylesheet" href="css/mobile.css" />
+<link rel="stylesheet" href="css/nowplay.css" />
+</head>
+<body>
+
+<!-- ==================== icon sprite ==================== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1h-4.6v-6.2H9.1V21H4.5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 5.5h10M4 9.5h10M4 13.5h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16.5" cy="16" r="3.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M20 16V7l2.5-.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-playlist" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 9.5h8M8 13h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.6V12l3 1.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.6-7.6-9.7A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.6 3.2c0 5.1-7.6 9.7-7.6 9.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart-fill" viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.6-7.6-9.7A4.4 4.4 0 0 1 12 7.4a4.4 4.4 0 0 1 7.6 3.2c0 5.1-7.6 9.7-7.6 9.7z" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6a.8.8 0 0 0 1.22.68l10.4-6.8a.8.8 0 0 0 0-1.36L9.22 4.52A.8.8 0 0 0 8 5.2z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.6" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="3.6" height="14" rx="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18.4 5.8v12.4a.9.9 0 0 1-1.38.76L9 13.4v4.8a1 1 0 0 1-2 0V5.8a1 1 0 0 1 2 0v4.8l8.02-5.56a.9.9 0 0 1 1.38.76z" fill="currentColor"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5.6 5.8v12.4a.9.9 0 0 0 1.38.76L15 13.4v4.8a1 1 0 0 0 2 0V5.8a1 1 0 0 0-2 0v4.8L6.98 5.04A.9.9 0 0 0 5.6 5.8z" fill="currentColor"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 4h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20 20 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 4l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 16v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 20l4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M6.5 7.5h9.8l-2.6-2.6M17.5 16.5H7.7l2.6 2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.4 7.8A8.5 8.5 0 0 1 19 11M5.6 16.2A8.5 8.5 0 0 1 5 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-repeat-one" viewBox="0 0 24 24"><path d="M6.5 7.5h9.8l-2.6-2.6M17.5 16.5H7.7l2.6 2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.3 10.6l1.4-.9V15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-sequential" viewBox="0 0 24 24"><path d="M4 6.5h11M4 11h11M4 15.5h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M15 13.4l4 2.6-4 2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3L11 6v12l-4-3.5H4z" fill="currentColor"/><path d="M14.5 8.6a4.6 4.6 0 0 1 0 6.8M17.2 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-volume-mute" viewBox="0 0 24 24"><path d="M4 9.5h3L11 6v12l-4-3.5H4z" fill="currentColor"/><path d="M15 9.5l5 5M20 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6.5h11M4 11h11M4 15.5h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17.6 12.4v6.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="19.4" r="1.7" fill="currentColor"/></symbol>
+    <symbol id="i-lyrics" viewBox="0 0 24 24"><path d="M4 6.5h16M4 11h11M4 15.5h7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M15.5 17.6c1.7-.6 3.2-1.5 4.5-2.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5 20.4 20.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.6 7.4a2 2 0 0 1 2-2h3.3l1.7 2.1h6.8a2 2 0 0 1 2 2v7.1a2 2 0 0 1-2 2H5.6a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3.5v2M12 18.5v2M4.9 7.6l1.7 1M17.4 15.4l1.7 1M4.9 16.4l1.7-1M17.4 8.6l1.7-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="3.2" y="4.4" width="17.6" height="15.2" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="12" y="11" width="6.4" height="5.6" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 13.8h6.4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><rect x="4.5" y="7.5" width="11" height="11" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 7.5V5.9a1.4 1.4 0 0 1 1.4-1.4h8.2a1.4 1.4 0 0 1 1.4 1.4v8.2a1.4 1.4 0 0 1-1.4 1.4h-1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9.2 4.6H4.6v4.6M14.8 4.6h4.6v4.6M9.2 19.4H4.6v-4.6M14.8 19.4h4.6v-4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M4.6 9.2h4.6V4.6M19.4 9.2h-4.6V4.6M4.6 14.8h4.6v4.6M19.4 14.8h-4.6v4.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6M8.8 12H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="12" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 8.3v7.4M8.3 12h7.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.9 4.9 1.7-4.9 1.7L12 16.7l-1.7-4.9L5.4 10l4.9-1.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M18.6 15.4l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" fill="currentColor"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="13.6" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.6" cy="10.2" r="1.5" fill="currentColor"/><path d="M4.6 17.4l4.6-4.4a1.6 1.6 0 0 1 2.2 0l3.4 3.3m0 0l2-1.9a1.6 1.6 0 0 1 2.2 0l1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.4 8.4 0 0 1 9.8 4a8.6 8.6 0 1 0 10.2 10.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.6 20c.6-3.8 3.6-6.2 7.4-6.2s6.8 2.4 7.4 6.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.4 19.2c.5-3.1 2.9-5 5.6-5s5.1 1.9 5.6 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M16 5.4a3.2 3.2 0 0 1 0 6M17.4 14.7c2.1.4 3.6 2.1 4 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9.2 17.6V5.4l9-1.8v11.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><ellipse cx="6.8" cy="18" rx="2.5" ry="2.1" fill="currentColor"/><ellipse cx="15.8" cy="16" rx="2.5" ry="2.1" fill="currentColor"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v10.4M8 11l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24"><rect x="8" y="3.6" width="8" height="16.8" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M5 8.4A7.6 7.6 0 0 1 8.4 5h1.2M19 15.6A7.6 7.6 0 0 1 15.6 19h-1.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8.6 5.2L10 6.6 8.6 8M15.4 18.8L14 17.4l1.4-1.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.4s6.4 7 6.4 11.4a6.4 6.4 0 0 1-12.8 0C5.6 10.4 12 3.4 12 3.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 14.8a2.8 2.8 0 0 0 2.8 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 19.2V12M10 19.2V6.4M15 19.2v-9M20 19.2V9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7.2h14M9.2 7.2V5.4a1.2 1.2 0 0 1 1.2-1.2h3.2a1.2 1.2 0 0 1 1.2 1.2v1.8M7 7.2l.9 11a1.6 1.6 0 0 0 1.6 1.5h5a1.6 1.6 0 0 0 1.6-1.5l.9-11M10.2 10.6v5.8M13.8 10.6v5.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- ==================== backdrop ==================== -->
+<div class="aurora" aria-hidden="true">
+  <div class="aurora__blob aurora__blob--a"></div>
+  <div class="aurora__blob aurora__blob--b"></div>
+  <div class="aurora__blob aurora__blob--c"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<!-- ==================== app ==================== -->
+<div class="app" id="app">
+
+  <!-- titlebar -->
+  <header class="titlebar" id="titlebar">
+    <div class="tb-left drag">
+      <!-- 手机档把品牌块收起来，这块空位给详情页的返回键（见 mobile.css 的 11 段）。
+           桌面仍是品牌 + 窗口按钮，不用这个槽。 -->
+      <div class="tb-lead" id="tb-lead"></div>
+      <div class="brand">
+        <span class="brand__mark">
+          <img src="assets/logo-sm.png" alt="" draggable="false">
+        </span>
+        <span class="brand__name">Muonify</span>
+      </div>
+    </div>
+
+    <div class="tb-center drag" id="island-slot"></div>
+
+    <!-- 这一列右侧有大量空白：只有按钮本身设 no-drag，空白跟着标题栏一起可拖 -->
+    <div class="tb-right">
+      <button class="tb-btn" id="btn-theme" title="切换明暗主题"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <div class="tb-sep"></div>
+      <button class="tb-btn tb-btn--win" id="win-min" title="最小化"><svg class="ic"><use href="#i-min"/></svg></button>
+      <button class="tb-btn tb-btn--win" id="win-max" title="最大化"><svg class="ic"><use href="#i-max"/></svg></button>
+      <button class="tb-btn tb-btn--win" id="win-full" title="全屏（F11）"><svg class="ic"><use href="#i-expand"/></svg></button>
+      <button class="tb-btn tb-btn--win tb-btn--close" id="win-close" title="关闭"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+  </header>
+
+  <!-- 标题栏与内容之间的缝隙 + 侧栏/内容顶部留白：这条透明带负责让它们也能拖窗口 -->
+  <div class="top-drag" aria-hidden="true"></div>
+
+  <!-- 全屏时唯一的退出入口：标题栏藏了，总得留个能点的地方 -->
+  <button class="full-exit no-drag" id="full-exit" title="退出全屏（Esc）" hidden>
+    <svg class="ic"><use href="#i-collapse"/></svg>
+    <span>退出全屏</span>
+  </button>
+
+  <!-- shell -->
+  <div class="shell">
+    <aside class="rail glass" id="rail">
+      <nav class="rail__nav">
+        <div class="rail__label">浏览</div>
+        <button class="rail__item is-active" data-view="home"><svg class="ic"><use href="#i-home"/></svg><span>首页</span></button>
+        <button class="rail__item" data-view="online"><svg class="ic"><use href="#i-disc"/></svg><span>在线歌单</span></button>
+        <button class="rail__item" data-view="party"><svg class="ic"><use href="#i-users"/></svg><span>一起听</span></button>
+      </nav>
+
+      <nav class="rail__nav">
+        <div class="rail__label">我的</div>
+        <!-- 账号卡是「我的」区的第一块：先认人，再看内容 -->
+        <div class="rail__account" id="rail-account" hidden></div>
+        <button class="rail__item" data-view="recent"><svg class="ic"><use href="#i-clock"/></svg><span>最近播放</span></button>
+        <button class="rail__item" data-view="liked"><svg class="ic"><use href="#i-heart"/></svg><span>我喜欢的</span></button>
+      </nav>
+
+      <!-- 本地库两项：没有本地文件时整组收起，免得在线用户以为「音乐库」里该有歌 -->
+      <nav class="rail__nav" id="rail-local" hidden>
+        <div class="rail__label">本地</div>
+        <button class="rail__item" data-view="library"><svg class="ic"><use href="#i-folder"/></svg><span>本地</span></button>
+        <button class="rail__item" data-view="playlists"><svg class="ic"><use href="#i-playlist"/></svg><span>专辑与歌手</span></button>
+      </nav>
+
+      <nav class="rail__nav rail__folders" id="rail-folders">
+        <div class="rail__label">
+          <span>音乐文件夹</span>
+          <button class="rail__mini" id="btn-add-folder" title="添加文件夹"><svg class="ic"><use href="#i-plus"/></svg></button>
+        </div>
+      </nav>
+
+      <div class="rail__foot">
+        <button class="rail__add" id="btn-add-folder-2">
+          <svg class="ic"><use href="#i-folder"/></svg>
+          <span>添加音乐文件夹</span>
+        </button>
+        <button class="rail__add rail__add--ghost" id="btn-sources">
+          <svg class="ic"><use href="#i-sparkle"/></svg>
+          <span>音源插件</span>
+        </button>
+        <button class="rail__add rail__add--ghost" id="btn-settings">
+          <svg class="ic"><use href="#i-settings"/></svg>
+          <span>设置</span>
+        </button>
+      </div>
+
+      <!-- 手机端第 5 个 tab：打开底部抽屉。桌面隐藏。
+           刻意不带 .rail__item，免得被 bindRail 绑成一次页面跳转。 -->
+      <button class="rail__more" id="rail-more" type="button" title="我的" aria-label="我的" hidden>
+        <svg class="ic"><use href="#i-user"/></svg>
+        <span>我的</span>
+      </button>
+    </aside>
+
+    <div class="stage-bg" id="stage-bg"></div>
+    <main class="stage" id="stage"></main>
+  </div>
+
+  <!-- 平板三栏 · 右侧常驻歌词栏（Round16 方案 A；仅 Android 横屏平板显示） -->
+  <aside class="tp-side glass" id="tp-side" hidden aria-label="正在播放与歌词">
+    <div class="tp-lyr__head">
+      <span class="tp-lyr__eyebrow">正在播放</span>
+      <button class="icon-btn tp-lyr__open" id="tp-open-lyr" type="button" title="打开歌词页" aria-label="打开歌词页"><svg class="ic"><use href="#i-expand"/></svg></button>
+    </div>
+    <div class="tp-lyr__body" id="tp-lyr-body"></div>
+  </aside>
+
+  <!-- playbar -->
+  <footer class="playbar glass" id="playbar">
+    <div class="pb-now">
+      <button class="pb-cover" id="pb-cover" title="打开歌词">
+        <img id="pb-cover-img" alt="" />
+        <span class="pb-cover__veil"><svg class="ic"><use href="#i-chevron-down"/></svg></span>
+      </button>
+      <div class="pb-meta">
+        <div class="pb-title truncate" id="pb-title">没有正在播放的歌曲</div>
+        <div class="pb-line">
+          <span class="pb-artist truncate" id="pb-artist">添加一个音乐文件夹开始</span>
+          <span class="pb-quality" id="pb-quality" hidden></span>
+          <button class="pb-speed" id="pb-speed" title="播放速度">1.0×</button>
+        </div>
+      </div>
+      <button class="icon-btn pb-like" id="pb-like" title="喜欢"><svg class="ic"><use href="#i-heart"/></svg></button>
+    </div>
+
+    <div class="pb-center">
+      <div class="pb-controls">
+        <button class="icon-btn" id="pb-mode" title="播放模式"><svg class="ic"><use href="#i-repeat"/></svg></button>
+        <button class="icon-btn" id="pb-prev" title="上一首"><svg class="ic"><use href="#i-prev"/></svg></button>
+        <button class="pb-play" id="pb-play" title="播放 / 暂停">
+          <svg class="ic ic--play"><use href="#i-play"/></svg>
+          <svg class="ic ic--pause"><use href="#i-pause"/></svg>
+        </button>
+        <button class="icon-btn" id="pb-next" title="下一首"><svg class="ic"><use href="#i-next"/></svg></button>
+        <button class="icon-btn" id="pb-lyrics" title="歌词"><svg class="ic"><use href="#i-lyrics"/></svg></button>
+      </div>
+      <div class="pb-progress">
+        <span class="pb-time num" id="pb-cur">0:00</span>
+        <div class="pb-track" id="pb-track">
+          <div class="pb-track__buf" id="pb-buf"></div>
+          <div class="pb-track__fill" id="pb-fill"><i class="pb-track__dot"></i></div>
+        </div>
+        <span class="pb-time num" id="pb-dur">0:00</span>
+      </div>
+    </div>
+
+    <div class="pb-right">
+      <button class="icon-btn" id="pb-queue" title="播放队列"><svg class="ic"><use href="#i-queue"/></svg></button>
+      <button class="icon-btn" id="pb-mini" title="桌面悬浮窗"><svg class="ic"><use href="#i-window"/></svg></button>
+      <div class="pb-vol">
+        <button class="icon-btn" id="pb-mute" title="静音"><svg class="ic"><use href="#i-volume"/></svg></button>
+        <input type="range" class="slider pb-vol__slider" id="pb-vol" min="0" max="100" value="80" />
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== 手机端「更多」抽屉 ====================
+     手机档把 rail 里「我的 / 本地 / 文件夹 / 脚部」几组搬到这个 sheet 里，
+     五个主入口留在底部 tab。桌面不生成内容，整块 hidden。 -->
+<aside class="mtab" id="mtab" hidden>
+  <div class="mtab__scrim" id="mtab-scrim"></div>
+  <div class="mtab__sheet glass" id="mtab-sheet"></div>
+</aside>
+
+<!-- ==================== island ==================== -->
+<div class="island" id="island" data-state="idle">
+  <div class="island__inner">
+    <div class="island__idle">
+      <span class="island__logo"><svg class="ic"><use href="#i-note"/></svg></span>
+      <span class="island__track truncate" id="island-track">Muonify</span>
+      <span class="island__bars"><i></i><i></i><i></i><i></i></span>
+    </div>
+
+    <div class="island__expanded">
+      <img class="island__cover" id="island-cover" alt="" />
+      <div class="island__text">
+        <div class="island__title truncate" id="island-title">—</div>
+        <div class="island__sub truncate" id="island-sub">—</div>
+      </div>
+      <div class="island__actions">
+        <button class="island__btn" id="island-prev"><svg class="ic"><use href="#i-prev"/></svg></button>
+        <button class="island__btn" id="island-play"><svg class="ic ic--play"><use href="#i-play"/></svg><svg class="ic ic--pause"><use href="#i-pause"/></svg></button>
+        <button class="island__btn" id="island-next"><svg class="ic"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="island__progress"><i id="island-progress"></i></div>
+    </div>
+
+    <div class="island__search">
+      <svg class="ic"><use href="#i-search"/></svg>
+      <input id="island-input" type="text" placeholder="搜索歌曲、歌手、专辑…" spellcheck="false" />
+      <kbd>Esc</kbd>
+    </div>
+
+    <div class="island__toast">
+      <span class="island__toast-icon" id="island-toast-icon"></span>
+      <span class="island__toast-text truncate" id="island-toast-text"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== fullscreen lyrics ==================== -->
+<section class="lyr" id="lyr">
+  <div class="lyr__bg" id="lyr-bg"></div>
+  <div class="lyr__media" id="lyr-media"></div>
+  <div class="lyr__veil">
+    <!-- 影院版式的声波：每 6s 从盘心荡开一圈，左右各四口、相位错开 -->
+    <span class="lyr__wave lyr__wave--l"></span>
+    <span class="lyr__wave lyr__wave--l"></span>
+    <span class="lyr__wave lyr__wave--l"></span>
+    <span class="lyr__wave lyr__wave--l"></span>
+    <span class="lyr__wave lyr__wave--r"></span>
+    <span class="lyr__wave lyr__wave--r"></span>
+    <span class="lyr__wave lyr__wave--r"></span>
+    <span class="lyr__wave lyr__wave--r"></span>
+  </div>
+
+  <header class="lyr__top no-drag">
+    <div class="lyr__top-left">
+      <button class="icon-btn" id="lyr-close" title="收起"><svg class="ic"><use href="#i-chevron-down"/></svg></button>
+    </div>
+    <div class="lyr__top-right">
+      <!-- 手机端顶栏只留 3 个（译 / Aa / 水滴）：全屏、顶部队列、节奏入口在手机档隐藏，
+           节奏收进「Aa」样式面板里；桌面端这些按钮照旧显示，原来的行为不变 -->
+      <button class="icon-btn lyr__txtbtn" id="lyr-trans" title="显示 / 隐藏翻译" aria-label="翻译开关" aria-pressed="true" hidden><span class="lyr__txt">译</span></button>
+      <button class="icon-btn lyr__txtbtn" id="lyr-style-btn" title="歌词样式" aria-label="歌词样式" aria-haspopup="dialog" aria-expanded="false"><span class="lyr__txt lyr__txt--aa">Aa</span></button>
+      <button class="icon-btn" id="lyr-theme" title="主题"><svg class="ic"><use href="#i-drop"/></svg></button>
+      <button class="icon-btn" id="lyr-rhythm-btn" title="节奏画面"><svg class="ic"><use href="#i-note"/></svg></button>
+      <div class="lyr__bgpick" id="lyr-bgpick"></div>
+      <button class="icon-btn lyr__queuebtn" id="lyr-queue" title="播放队列" aria-label="播放队列"><svg class="ic"><use href="#i-queue"/></svg></button>
+      <button class="icon-btn" id="lyr-full" title="全屏（F11）"><svg class="ic"><use href="#i-expand"/></svg></button>
+    </div>
+  </header>
+
+  <div class="lyr__body">
+    <div class="lyr__stage" id="lyr-stage" data-style="classic">
+      <div class="rhythm" id="rhythm" hidden>
+        <canvas id="rhythm-canvas"></canvas>
+      </div>
+    </div>
+    <aside class="lyr__side">
+      <img class="lyr__cover" id="lyr-cover" alt="" />
+      <div class="lyr__meta">
+        <div class="lyr__title" id="lyr-title">—</div>
+        <div class="lyr__artist" id="lyr-artist">—</div>
+        <div class="lyr__facts" id="lyr-facts"></div>
+      </div>
+      <div class="lyr__controls">
+        <button class="icon-btn" id="lyr-prev"><svg class="ic"><use href="#i-prev"/></svg></button>
+        <button class="pb-play pb-play--sm" id="lyr-play"><svg class="ic ic--play"><use href="#i-play"/></svg><svg class="ic ic--pause"><use href="#i-pause"/></svg></button>
+        <button class="icon-btn" id="lyr-next"><svg class="ic"><use href="#i-next"/></svg></button>
+        <button class="icon-btn lyr__queuebtn" id="lyr-queue-side" title="播放队列" aria-label="播放队列"><svg class="ic"><use href="#i-queue"/></svg></button>
+      </div>
+      <div class="lyr__side-mode">
+        <button class="icon-btn lyr__modebtn" id="lyr-mode" title="播放模式" aria-label="播放模式"><svg class="ic"><use href="#i-sequential"/></svg></button>
+      </div>
+      <div class="lyr__progress">
+        <div class="wave" id="lyr-wave-host">
+          <canvas class="wave__canvas" id="lyr-wave" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0"></canvas>
+          <span class="wave__tip num" hidden>0:00</span>
+        </div>
+        <div class="lyr__times num"><span id="lyr-cur">0:00</span><span id="lyr-dur">0:00</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 平板歌词「只看歌词」时把封面侧栏收起来后的返回键（仅平板 is-focus 时显示） -->
+  <button class="lyr-focusbtn" id="lyr-focusbtn" type="button"><svg class="ic"><use href="#i-back"/></svg><span>显示封面</span></button>
+
+  <!-- 底部细进度 + 迷你控件：影院 / 提词 / 瀑布 / 词云用，经典走右侧面板 -->
+  <div class="lyr__rail" id="lyr-rail" title="点击跳转">
+    <i id="lyr-rail-fill"></i>
+  </div>
+  <!-- 底栏上方歌名（第十一轮）：仅手机非经典四版式显示，随底栏显隐 -->
+  <div class="lyr__np" id="lyr-np" aria-hidden="true"></div>
+  <div class="lyr__transport" id="lyr-transport">
+    <button class="icon-btn lyr__modebtn" id="lyr-t-mode" title="播放模式" aria-label="播放模式"><svg class="ic"><use href="#i-sequential"/></svg></button>
+    <button class="icon-btn" id="lyr-t-prev" title="上一首"><svg class="ic"><use href="#i-prev"/></svg></button>
+    <button class="pb-play pb-play--sm" id="lyr-t-play" title="播放/暂停"><svg class="ic ic--play"><use href="#i-play"/></svg><svg class="ic ic--pause"><use href="#i-pause"/></svg></button>
+    <button class="icon-btn" id="lyr-t-next" title="下一首"><svg class="ic"><use href="#i-next"/></svg></button>
+    <!-- 顶部那个队列键在手机档隐藏，改由底栏这一枚承担（同一个功能只留一个入口） -->
+    <button class="icon-btn lyr__queuebtn" id="lyr-t-queue" title="播放队列" aria-label="播放队列"><svg class="ic"><use href="#i-queue"/></svg></button>
+    <span class="lyr__transport-time num"><span id="lyr-t-cur">0:00</span><em>/</em><span id="lyr-t-dur">0:00</span></span>
+  </div>
+
+  <!-- 歌词样式面板（第八轮）：替代顶栏「经典 ∨」胶囊下拉。
+       点样式卡片立刻生效，面板不关也能看到背后的歌词变化 -->
+  <div class="lyr-sheet" id="lyr-style-sheet" hidden>
+    <div class="lyr-sheet__panel" role="dialog" aria-modal="true" aria-label="歌词样式">
+      <div class="lyr-sheet__head">
+        <b>歌词样式</b>
+        <button class="icon-btn lyr-sheet__x" id="lyr-sheet-close" title="关闭" aria-label="关闭"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <p class="lyr-sheet__sub">点一下立刻换，背后的歌词马上变</p>
+      <div class="lyr-sheet__grid" id="lyr-style-grid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== queue drawer ==================== -->
+<aside class="queue glass" id="queue">
+  <header class="queue__head">
+    <div>
+      <div class="queue__title">播放队列</div>
+      <div class="queue__sub" id="queue-sub">0 首</div>
+    </div>
+    <button class="icon-btn" id="queue-close"><svg class="ic"><use href="#i-close"/></svg></button>
+  </header>
+  <div class="queue__list" id="queue-list"></div>
+</aside>
+
+<!-- ==================== overlays ==================== -->
+<div class="scrim" id="scrim"></div>
+
+<div class="modal glass" id="modal" hidden>
+  <div class="modal__body" id="modal-body"></div>
+</div>
+
+<div class="ctxmenu glass" id="ctxmenu" hidden></div>
+
+<div class="toast" id="toast"></div>
+
+<input type="file" id="file-picker" webkitdirectory directory multiple hidden />
+
+<script src="js/util.js"></script>
+<script src="js/store.js"></script>
+<script src="js/tags.js"></script>
+<script src="js/lyric-parser.js"></script>
+<script src="js/lyric-net.js"></script>
+<script src="js/demo-data.js"></script><script src="js/theme.js"></script>
+<script src="js/player.js"></script>
+<script src="js/island.js"></script>
+<script src="js/library.js"></script>
+<script src="js/wave.js"></script>
+<script src="js/bg-layer.js"></script>
+<script src="js/bg-lib.js"></script>
+<script src="js/beat-grid.js"></script>
+<script src="js/rhythm-view.js"></script>
+<script src="js/lyrics-fx.js"></script>
+<script src="js/lyrics-view.js"></script>
+<script src="js/source.js"></script>
+<script src="js/nowplay.js"></script>
+<script src="js/source-panel.js"></script>
+<script src="js/party.js"></script>
+<script src="js/views.js"></script>
+<script src="js/listen-stats.js"></script>
+<script src="js/stats-view.js"></script>
+<script src="js/tablet.js"></script>
+<script src="js/whats-new.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

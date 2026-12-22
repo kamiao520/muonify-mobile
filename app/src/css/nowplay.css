@@ -1,0 +1,314 @@
+/* ============================================================
+   nowplay.css — 独立「正在播放」页（P7-3）
+   单色体系：表面跟 --bg-*，字跟 --tx-*，不用任何彩色。
+   层级 38：在底栏/播放条之上，低于队列抽屉(40)、歌词(90)、岛(95)。
+   ============================================================ */
+
+.np {
+  position: fixed;
+  inset: 0;
+  z-index: 38;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: calc(10px + var(--ins-top)) 22px calc(16px + var(--ins-bottom));
+  background: var(--bg-0);
+  color: var(--tx-1);
+  overflow: hidden;
+  transform: translateY(102%);
+  pointer-events: none;
+  transition: transform 420ms var(--ease-liquid);
+  will-change: transform;
+  touch-action: none;
+}
+
+.np.is-open {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+body.np-open .island { display: none; }
+
+/* 封面模糊底：低饱和 + 压暗，只留一层氛围，不抢封面和字 */
+.np__bg {
+  position: absolute;
+  inset: -12%;
+  background-position: center;
+  background-size: cover;
+  filter: blur(52px) saturate(0.35) brightness(0.62);
+  opacity: 0.55;
+  transform: scale(1.12);
+  pointer-events: none;
+}
+
+html[data-theme="light"] .np__bg {
+  filter: blur(52px) saturate(0.2) brightness(1.12);
+  opacity: 0.42;
+}
+
+.np__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-0) 58%, transparent) 0%,
+    color-mix(in srgb, var(--bg-0) 34%, transparent) 38%,
+    color-mix(in srgb, var(--bg-0) 86%, transparent) 100%
+  );
+  pointer-events: none;
+}
+
+.np > *:not(.np__bg):not(.np__veil) {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- top ---------- */
+.np__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 44px;
+  flex: 0 0 auto;
+}
+
+.np__top .icon-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+/* 无底座：顶部按钮与下方模式/队列图标都不画圆底 / 胶囊 / 边框，只有图标本身 */
+.np__top .icon-btn,
+.np__top .icon-btn:hover,
+.np__top .icon-btn:active {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.np__moderow {
+  /* 桌面端播放页保持原样：这一行只在手机档（mobile.css 媒体查询）显示 */
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  margin-top: 2px;
+}
+.np__moderow .icon-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: none;
+  color: var(--tx-2);
+}
+.np__moderow .icon-btn .ic {
+  width: 21px;
+  height: 21px;
+}
+.np__moderow .icon-btn.is-on { color: var(--accent); }
+.np__moderow .icon-btn:active { transform: scale(0.92); }
+
+.np__eyebrow {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--tx-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- artwork ---------- */
+.np__art-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0 14px;
+}
+
+.np__art {
+  position: relative;
+  width: min(68vw, 300px, 52vh);
+  aspect-ratio: 1 / 1;
+  border-radius: 28px;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--glass-2), var(--glass-1));
+  border: 1px solid var(--glass-line);
+  box-shadow: 0 26px 60px -22px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+  will-change: transform, opacity;
+}
+
+html[data-theme="light"] .np__art {
+  box-shadow: 0 24px 54px -24px rgba(10, 10, 12, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.7) inset;
+}
+
+.np__cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.np__fallback {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--tx-3);
+}
+
+.np__fallback .ic {
+  width: 34%;
+  height: 34%;
+}
+
+.np__art.is-empty .np__cover { display: none; }
+.np__art.is-empty .np__fallback { display: flex; }
+
+/* ---------- meta ---------- */
+.np__meta {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  min-height: 74px;
+}
+
+.np__title {
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--tx-1);
+}
+
+.np__artist {
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--tx-2);
+}
+
+.np__album {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--tx-3);
+  min-height: 16px;
+}
+
+/* ---------- waveform ---------- */
+.np__wave {
+  flex: 0 0 auto;
+  height: 52px;
+  margin-top: 8px;
+}
+
+.np__times {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+  padding: 0 2px;
+  font-size: 11px;
+  color: var(--tx-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- controls ---------- */
+.np__controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 0 4px;
+}
+
+.np__controls .icon-btn {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  color: var(--tx-1);
+}
+
+.np__controls .icon-btn:active {
+  transform: scale(0.94);
+}
+
+.np__like.is-liked {
+  color: var(--accent);
+}
+
+.np__skip .ic {
+  width: 22px;
+  height: 22px;
+}
+
+.np__play {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.55);
+}
+
+.np__play:active {
+  transform: scale(0.96);
+}
+
+.np__play .ic {
+  width: 26px;
+  height: 26px;
+}
+
+.np__hint {
+  flex: 0 0 auto;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--tx-3);
+}
+
+/* 矮屏（横屏或被分屏压扁）：封面缩、隐藏提示、少留白 */
+@media (max-height: 620px) {
+  .np {
+    padding-top: calc(4px + var(--ins-top));
+    padding-bottom: calc(8px + var(--ins-bottom));
+  }
+  .np__art-wrap { padding: 2px 0 6px; }
+  .np__art { width: min(40vh, 160px); border-radius: 20px; }
+  .np__meta { min-height: 0; }
+  .np__title { font-size: 17px; }
+  .np__wave { height: 40px; margin-top: 4px; }
+  .np__controls { margin-top: 4px; }
+  .np__moderow { margin-top: 0; gap: 24px; }
+  .np__moderow .icon-btn { width: 38px; height: 38px; min-width: 38px; min-height: 38px; }
+  .np__play { width: 54px; height: 54px; min-width: 54px; min-height: 54px; }
+  .np__hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .np { transition: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .np__bg { display: none; }
+  .np { background: var(--bg-0); }
+}

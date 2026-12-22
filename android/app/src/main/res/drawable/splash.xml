@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 启动图：深色底 + 居中图标。原来那套是 Capacitor 默认的白色位图，
+     冷启动时会先闪一下白，换成纯色底和矢量图形，和应用的深色界面接得上。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_bg" />
+    <item
+        android:gravity="center"
+        android:width="108dp"
+        android:height="108dp">
+        <bitmap
+            android:gravity="center"
+            android:src="@mipmap/ic_launcher_foreground" />
+    </item>
+</layer-list>

@@ -1,0 +1,69 @@
+/* ============================================================
+   rhythm.css — 纯音乐歌词页的四轨节奏覆盖层
+   轨道与音符全部画在 canvas 里，这里只管层叠、虚化与按钮
+   ============================================================ */
+
+/* 正好铺满歌词舞台区域 */
+.rhythm {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: opacity 320ms ease;
+}
+.rhythm.is-on {
+  opacity: 1;
+  pointer-events: auto;
+}
+#rhythm-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* 舞台自带的上下渐隐遮罩会吃掉轨道顶部/底部，节奏模式下取消 */
+.lyr__stage.is-rhythm {
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+/* 进入节奏：背景与歌词内容虚化压暗（空歌词、正常歌词都覆盖） */
+.lyr.is-rhythm .lyr__bg {
+  filter: blur(14px) brightness(0.55);
+  transition: filter 400ms ease;
+}
+.lyr.is-rhythm .lyr__stage > *:not(.rhythm) {
+  filter: blur(10px) brightness(0.6);
+  transition: filter 400ms ease;
+}
+
+/* 节奏模式下歌词样式按钮不适用 */
+.lyr.is-rhythm #lyr-styles {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+#lyr-rhythm-btn.is-on {
+  color: var(--accent);
+}
+
+/* 全屏命中光晕：重音/高潮时整窗闪一下，用叠加模式只提亮不压暗 */
+.rhythm-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(120% 85% at 50% 80%, var(--rhythm-flash-color, #ffffff) 0%, transparent 62%);
+}
+.rhythm-flash.is-hit {
+  animation: rhythm-flash 460ms ease-out;
+}
+@keyframes rhythm-flash {
+  0% { opacity: 0; }
+  10% { opacity: var(--rhythm-flash-a, 0.35); }
+  100% { opacity: 0; }
+}

@@ -1,0 +1,35 @@
+# ---- 依赖 ----
+node_modules/
+
+# ---- 生成物 ----
+# www 由 build-web.mjs 从 app/src 生成；assets/public 由 cap sync 写入
+www/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# ---- Gradle / 构建产物 ----
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+*.apk
+*.aab
+*.ap_
+*.iml
+build/
+
+# ---- 签名材料（只保留 keys/README.md） ----
+android/keys/*.jks
+android/keys/*.keystore
+android/keys/keystore.properties
+
+# ---- 备份 / 日志 / 系统 ----
+*.orig
+*.bak
+*.log
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

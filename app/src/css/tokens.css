@@ -1,0 +1,333 @@
+/* ============================================================
+   Muonify — design tokens
+   Monochrome chrome, cover-driven content.
+   参照 Spotify（#121212 近黑底 + 灰阶卡片）、TIDAL（纯黑 + 3 档表面）
+   与 Apple Music 深色层级：界面只用黑 / 白 / 灰，彩色只留给封面与壁纸。
+   ============================================================ */
+
+:root {
+  /* ---- base canvas：中性炭黑，不带蓝紫 ---- */
+  --bg-0: #0a0a0a;
+  --bg-1: #0e0e0e;
+  --bg-2: #141414;
+  --bg-elev: #1c1c1c;
+
+  /* ---- text ---- */
+  --tx-1: rgba(255, 255, 255, 0.94);
+  --tx-2: rgba(255, 255, 255, 0.62);
+  --tx-3: rgba(255, 255, 255, 0.38);
+  --tx-4: rgba(255, 255, 255, 0.20);
+
+  /* ---- accent：单色主题 ----
+     不再有紫 / 粉 / 青。深色下发光动作是白底黑字，浅色下反过来是黑底白字；
+     --accent-2 / --accent-3 只做次级灰阶，挂在这些变量上的开关、进度、选中、
+     音质徽标全部自动变成灰阶。封面取色不再写入这些变量（theme.js）。 */
+  --accent: #f4f4f5;
+  --accent-2: #a3a3a3;
+  --accent-3: #737373;
+  --accent-ink: #0a0a0a;
+  /* 单色主题下给浅底/深底当文字用的 accent 与淡色块（桌面 1.6.9 同一套变量名，
+     歌词页新特效直接引用；两套主题的取值在下面 light 块里覆盖） */
+  --accent-text: #f4f4f5;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  /* 主色向哪一边提亮：深色往白提，浅色往黑压 */
+  --accent-lift: #ffffff;
+  /* 音源徽标等「深色底 + 白字」的块：两套主题都保持深灰，不加品牌色 */
+  --badge-bg: #2e2e2e;
+
+  /* ---- glass layers ---- */
+  --glass-1: rgba(255, 255, 255, 0.045);
+  --glass-2: rgba(255, 255, 255, 0.07);
+  --glass-3: rgba(255, 255, 255, 0.105);
+  --glass-line: rgba(255, 255, 255, 0.10);
+  --glass-line-hi: rgba(255, 255, 255, 0.22);
+  --glass-blur: 44px;
+  --glass-sat: 175%;
+
+  /* ---- strokes & shadows ---- */
+  --hairline: rgba(255, 255, 255, 0.075);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 12px 34px -8px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 32px 80px -20px rgba(0, 0, 0, 0.72);
+  --shadow-glow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 60px -18px rgba(0, 0, 0, 0.72);
+
+  /* ---- lyrics（五种版式共用；来自桌面 1.6.9） ---- */
+  --lyr-main: rgba(255, 255, 255, 0.52);
+  --lyr-main-strong: #ffffff;
+  --lyr-sub: rgba(255, 255, 255, 0.4);
+  --lyr-word-fill: #ffffff;
+  --lyr-word-base: rgba(255, 255, 255, 0.24);
+  --lyr-faint: rgba(255, 255, 255, 0.34);
+  --lyr-rule: rgba(255, 255, 255, 0.13);
+  --lyr-time: rgba(255, 255, 255, 0.34);
+  --lyr-ghost: rgba(255, 255, 255, 0.26);
+  --lyr-edge: rgba(0, 0, 0, 0.28);
+  --lyr-halo: rgba(0, 0, 0, 0.34);
+  --lyr-rim: color-mix(in srgb, var(--accent) 34%, transparent);
+
+  /* ---- radii (squircle-ish) ---- */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 26px;
+  --r-xl: 34px;
+  --r-2xl: 44px;
+  --r-pill: 999px;
+
+  /* ---- motion ---- */
+  --ease-spring: cubic-bezier(0.32, 1.42, 0.38, 1);
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-liquid: cubic-bezier(0.4, 0.02, 0.16, 1);
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+  --dur-3: 420ms;
+  --dur-4: 660ms;
+
+  /* ---- layout ---- */
+  --rail-w: 232px;
+  --queue-w: 0px;
+  --bar-h: 84px;
+  --island-h: 42px;
+  --titlebar-h: 42px;
+
+  /* ---- type ---- */
+  --font-ui: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-num: "Segoe UI Variable Small", "Segoe UI", ui-monospace, "Cascadia Mono", monospace;
+  --font-lyric: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+  /* 影院版歌词用衬线：Windows 上 Georgia 对英文最稳，中文落到宋体 */
+  --font-serif: Georgia, "Times New Roman", "Songti SC", "STSong", "SimSun", serif;
+
+  color-scheme: dark;
+}
+
+/* light theme gets swapped by [data-theme="light"] on <html> */
+html[data-theme="light"] {
+  --bg-0: #f2f2f2;
+  --bg-1: #f7f7f7;
+  --bg-2: #ffffff;
+  --bg-elev: #ffffff;
+  --tx-1: rgba(10, 10, 12, 0.94);
+  --tx-2: rgba(10, 10, 12, 0.60);
+  --tx-3: rgba(10, 10, 12, 0.38);
+  --tx-4: rgba(10, 10, 12, 0.18);
+  --accent: #111111;
+  --accent-2: #525252;
+  --accent-3: #737373;
+  --accent-ink: #ffffff;
+  --accent-text: #111111;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-lift: #0a0c14;
+  --badge-bg: #1a1a1a;
+  --glass-1: rgba(255, 255, 255, 0.55);
+  --glass-2: rgba(255, 255, 255, 0.68);
+  --glass-3: rgba(255, 255, 255, 0.82);
+  --glass-line: rgba(255, 255, 255, 0.85);
+  --glass-line-hi: rgba(255, 255, 255, 0.98);
+  --hairline: rgba(10, 10, 12, 0.08);
+  --hairline-strong: rgba(10, 10, 12, 0.14);
+  --shadow-sm: 0 2px 10px rgba(10, 10, 12, 0.08);
+  --shadow-md: 0 12px 34px -10px rgba(10, 10, 12, 0.18);
+  --shadow-lg: 0 32px 80px -24px rgba(16, 16, 18, 0.28);
+  --shadow-glow: 0 0 0 1px rgba(10, 10, 12, 0.05), 0 18px 60px -20px rgba(10, 10, 12, 0.26);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--tx-1);
+  background: var(--bg-0);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  cursor: default;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* 滚动条：照 Folia 那种完整圆角胶囊做——始终可见、有存在感，
+   但不是原来那条实心灰棒：底色压到 20%，滚动中 32%、悬停 42%。
+   注意别加透明边框，那会把 10px 的胶囊削成 4px 细线，胶囊感就没了 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 99px;
+  border: 0;
+  background-clip: padding-box;
+  transition: background 160ms var(--ease-out);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.42);
+}
+html.is-scrolling ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.32);
+}
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(10, 10, 12, 0.2);
+}
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(10, 10, 12, 0.42);
+}
+html[data-theme="light"].is-scrolling ::-webkit-scrollbar-thumb {
+  background: rgba(10, 10, 12, 0.32);
+}
+
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+.drag {
+  -webkit-app-region: drag;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 减少透明度：玻璃面板直接换成不透明表面，撤掉 backdrop-filter 与折射高光。
+   低端机/省电模式/系统无障碍开关里会打开它，读字优先于材质。 */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-1: #161616;
+    --glass-2: #1c1c1c;
+    --glass-3: #242424;
+  }
+  html[data-theme="light"] {
+    --glass-1: #ffffff;
+    --glass-2: #ffffff;
+    --glass-3: #f3f3f3;
+  }
+  .glass,
+  .rail,
+  .playbar,
+  .island,
+  #modal.modal,
+  .lyr__top,
+  .lyr__transport,
+  .lyr__styles,
+  .lyr__style-menu,
+  .lyr__bgpick-menu,
+  .lyr__side,
+  .srcpanel {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  html[data-refract="1"] .rail,
+  html[data-refract="1"] .playbar,
+  html[data-refract="1"] .srcpanel,
+  html[data-refract="1"] #modal.modal {
+    background-image: none !important;
+  }
+  .crumb,
+  .pb-fill,
+  .card__badge {
+    text-shadow: none !important;
+  }
+}
+
+/* 增强对比度：抬升字与细线，别让灰阶在强光下糊成一片 */
+@media (prefers-contrast: more) {
+  :root {
+    --tx-1: rgba(255, 255, 255, 0.98);
+    --tx-2: rgba(255, 255, 255, 0.82);
+    --tx-3: rgba(255, 255, 255, 0.66);
+    --tx-4: rgba(255, 255, 255, 0.42);
+    --glass-line: rgba(255, 255, 255, 0.34);
+    --glass-line-hi: rgba(255, 255, 255, 0.62);
+    --hairline: rgba(255, 255, 255, 0.22);
+    --hairline-strong: rgba(255, 255, 255, 0.4);
+    --accent: #ffffff;
+    --accent-2: #d4d4d4;
+    --accent-3: #a3a3a3;
+  }
+  html[data-theme="light"] {
+    --tx-1: rgba(0, 0, 0, 0.98);
+    --tx-2: rgba(0, 0, 0, 0.82);
+    --tx-3: rgba(0, 0, 0, 0.64);
+    --tx-4: rgba(0, 0, 0, 0.4);
+    --glass-1: rgba(255, 255, 255, 0.82);
+    --glass-2: rgba(255, 255, 255, 0.9);
+    --glass-3: rgba(255, 255, 255, 0.96);
+    --glass-line: rgba(0, 0, 0, 0.3);
+    --glass-line-hi: rgba(0, 0, 0, 0.55);
+    --hairline: rgba(0, 0, 0, 0.24);
+    --hairline-strong: rgba(0, 0, 0, 0.42);
+    --accent: #000000;
+    --accent-2: #262626;
+    --accent-3: #404040;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent) !important;
+    outline-offset: 2px;
+  }
+}
+
+/* ============================================================
+   窗口不可见时的降级态（主进程在最小化 / 隐藏时挂上 is-background）
+   ------------------------------------------------------------
+   backdrop-filter 在 Chromium 里是「把身后内容单独拷一张纹理 → 高斯模糊
+   → 再合成」，全项目 17 处（玻璃面板、灵动岛、歌词工具栏、播放条…），
+   窗口最小化后这些 pass 依然每帧在算，是 GPU 进程 200 多 MB 的主因。
+   循环动画同理：看不见的时候没有任何理由继续推进。
+   回到前台由 app.js 摘掉这个 class，视觉立刻恢复，不影响交互。
+   ============================================================ */
+body.is-background *,
+body.is-background *::before,
+body.is-background *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-play-state: paused !important;
+  /* 提升出来的合成层也放掉：最小化时留着只是白占显存 */
+  will-change: auto !important;
+}

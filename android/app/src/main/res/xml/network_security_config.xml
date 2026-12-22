@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 页面侧是 https://localhost（Capacitor 本地服务），这里只影响应用自己发起的原生连接。
+     音频中转 /sr 要访问 LX 音源给的第三方 CDN：域名不固定、大量只有 http
+     （酷狗 fsandroid.tx.kugou.com、网易云 outer/url 302 到的 m7.music.126.net 等），
+     靠域名白名单拦不住；这些地址本来就由音源脚本指定，放开明文不额外扩大暴露面。
+     注：页面里的 fetch 打 http://127.0.0.1 仍会被 WebView 侧策略拦（见 HANDOFF 坑 98），
+     <audio>/<img> 经 MediaServer 的混合内容放行不受影响。 -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

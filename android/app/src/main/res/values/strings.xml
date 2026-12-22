@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Muonify</string>
+    <string name="title_activity_main">Muonify</string>
+    <string name="package_name">cc.melody.muonify</string>
+    <string name="custom_url_scheme">cc.melody.muonify</string>
+</resources>

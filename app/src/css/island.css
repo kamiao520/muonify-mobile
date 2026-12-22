@@ -1,0 +1,353 @@
+/* ============================================================
+   Dynamic Island — pill that morphs between states
+   idle | expanded | search | toast
+   ============================================================ */
+
+.island {
+  position: fixed;
+  top: 6px;
+  left: 50%;
+  translate: -50% 0;
+  /* stays above the fullscreen lyrics layer so track changes remain visible */
+  z-index: 95;
+  width: 232px;
+  height: 32px;
+  /* 岛本身要能点（展开/搜索/播放），所以明确不参与窗口拖动；
+     标题栏其余部分加了 drag，拖它旁边的空白就能挪窗口 */
+  -webkit-app-region: no-drag;
+  /* radius matches half-height in every state: the interpolation never has to
+     cross a huge 999px value, which is what caused the square first frame */
+  border-radius: 16px;
+  background: rgba(8, 8, 12, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 10px 30px -10px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  overflow: hidden;
+  transition:
+    width var(--dur-4) var(--ease-spring),
+    height var(--dur-4) var(--ease-spring),
+    border-radius var(--dur-4) var(--ease-spring),
+    background var(--dur-3) var(--ease-out),
+    box-shadow var(--dur-3);
+  will-change: width, height, border-radius;
+  cursor: pointer;
+}
+
+html[data-theme="light"] .island {
+  background: rgba(252, 252, 255, 0.82);
+  border-color: rgba(10, 10, 12, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 30px -12px rgba(12, 12, 14, 0.28);
+}
+
+/* hover only hints at interactivity — it must not resize the pill, or the
+   click target moves under the cursor */
+.island:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 14px 38px -12px rgba(0, 0, 0, 0.78);
+}
+
+.island[data-state="expanded"] {
+  width: 396px;
+  height: 74px;
+  border-radius: 30px;
+  background: rgba(10, 10, 14, 0.9);
+  cursor: default;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 60px -16px rgba(0, 0, 0, 0.8),
+    0 0 0 0.5px rgba(255, 255, 255, 0.06);
+}
+html[data-theme="light"] .island[data-state="expanded"] {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.island[data-state="search"] {
+  width: min(560px, 62vw);
+  height: 48px;
+  border-radius: 24px;
+  cursor: text;
+}
+
+.island[data-state="toast"] {
+  width: 288px;
+  height: 38px;
+  border-radius: 19px;
+}
+
+.island__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- idle ---------- */
+.island__idle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 14px;
+  transition: opacity var(--dur-2) var(--ease-out), scale var(--dur-2);
+}
+.island[data-state="expanded"] .island__idle,
+.island[data-state="search"] .island__idle,
+.island[data-state="toast"] .island__idle {
+  opacity: 0;
+  scale: 0.9;
+  pointer-events: none;
+}
+
+.island__logo {
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--accent) 70%, white);
+  flex: none;
+}
+.island__logo .ic {
+  width: 15px;
+  height: 15px;
+}
+
+.island__track {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--tx-2);
+  letter-spacing: 0.005em;
+}
+
+.island__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+  flex: none;
+}
+.island__bars i {
+  display: block;
+  width: 2.5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 80%, white);
+  height: 100%;
+  transform-origin: bottom;
+  animation: eq 0.9s var(--ease-liquid) infinite alternate;
+}
+.island__bars i:nth-child(1) { animation-delay: -0.1s; height: 45%; }
+.island__bars i:nth-child(2) { animation-delay: -0.42s; height: 90%; }
+.island__bars i:nth-child(3) { animation-delay: -0.26s; height: 62%; }
+.island__bars i:nth-child(4) { animation-delay: -0.58s; height: 78%; }
+
+@keyframes eq {
+  0% { scale: 1 0.28; opacity: 0.55; }
+  50% { scale: 1 0.72; opacity: 0.9; }
+  100% { scale: 1 1; opacity: 1; }
+}
+
+body:not(.is-playing) .island__bars i {
+  animation-play-state: paused;
+  scale: 1 0.2;
+  opacity: 0.4;
+}
+
+/* ---------- expanded ---------- */
+.island__expanded {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 0 10px;
+  opacity: 0;
+  scale: 0.94;
+  pointer-events: none;
+  transition: opacity var(--dur-3) var(--ease-out) 60ms, scale var(--dur-3) var(--ease-spring) 60ms;
+}
+.island[data-state="expanded"] .island__expanded {
+  opacity: 1;
+  scale: 1;
+  pointer-events: auto;
+}
+
+.island__cover {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  object-fit: cover;
+  flex: none;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.island__cover:not([src]) {
+  visibility: hidden;
+}
+
+.island__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.island__title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--tx-1);
+}
+.island__sub {
+  font-size: 11px;
+  color: var(--tx-3);
+}
+
+.island__actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+.island__btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--tx-2);
+  transition: background var(--dur-1), color var(--dur-1), transform var(--dur-1) var(--ease-spring);
+}
+.island__btn .ic {
+  width: 16px;
+  height: 16px;
+}
+.island__btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: var(--tx-1);
+}
+.island__btn:active {
+  transform: scale(0.9);
+}
+.island__btn .ic--play { display: none; }
+.island__btn .ic--pause { display: block; }
+body:not(.is-playing) .island__btn .ic--play { display: block; }
+body:not(.is-playing) .island__btn .ic--pause { display: none; }
+
+.island__progress {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 7px;
+  height: 2px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.island__progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 220ms linear;
+}
+
+/* ---------- search ---------- */
+.island__search {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.island[data-state="search"] .island__search {
+  opacity: 1;
+  pointer-events: auto;
+}
+.island__search .ic {
+  color: var(--tx-3);
+  width: 17px;
+  height: 17px;
+}
+.island__search input {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--tx-1);
+  background: transparent;
+}
+.island__search input::placeholder {
+  color: var(--tx-4);
+}
+.island__search kbd {
+  font-family: var(--font-num);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  color: var(--tx-3);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- toast ---------- */
+.island__toast {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.island[data-state="toast"] .island__toast {
+  opacity: 1;
+}
+.island__toast-icon {
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--accent) 72%, white);
+  flex: none;
+}
+.island__toast-icon .ic {
+  width: 15px;
+  height: 15px;
+}
+.island__toast-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tx-1);
+  flex: 1;
+  min-width: 0;
+}
+
+/* volume / seek micro-forms use the toast shell with a gauge */
+.island__gauge {
+  position: relative;
+  width: 62px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  flex: none;
+}
+.island__gauge i {
+  display: block;
+  height: 100%;
+  width: 50%;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--accent) 80%, white);
+  transition: width 120ms linear;
+}
